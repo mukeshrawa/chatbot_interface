@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, jsonify
 from config import SECRET_KEY
 from chat import get_user_message, clear_conversation
 from gemini_studio import get_gemini_response, clear_gemini_converstation
+from nvidia import get_nvidia_response, clear_nvidia_conversation
 
 app = Flask(__name__)
 
@@ -37,6 +38,10 @@ def chat():
         elif selected_model == "gemini":
             # Get response from gemini_studio.py
             answer = get_gemini_response(user_message)
+
+        elif selected_model == "nvidia":
+            # Get response from gemini_studio.py
+            answer = get_nvidia_response(user_message)    
         
         # Return AI response
         return jsonify({"message": answer})
@@ -51,6 +56,7 @@ def chat():
 def clear_chat():
     clear_conversation()
     clear_gemini_converstation()
+    clear_nvidia_conversation()
     return jsonify({"message": "Conversation cleared"})
 
 if __name__ == "__main__":
