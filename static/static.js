@@ -16,6 +16,14 @@ $(document).ready(function () {
         clearChat();
     });
 
+    function showThinking() {
+        $("#thinkingIndicator").show();
+    }
+
+    function hideThinking() {
+        $("#thinkingIndicator").hide();
+    }
+
 
     function sendMessage(){
         let message = $("#userMessage").val().trim();
@@ -48,7 +56,11 @@ $(document).ready(function () {
                 message: message,
                 model: selectedModel
             }),
+            beforeSend: function () {
+                showThinking();
+            },
             success: function (response) {
+                hideThinking();
                 // Display AI response
                 $("#chatMessages").append(
                     $("<div>")
@@ -59,6 +71,7 @@ $(document).ready(function () {
             },
 
             error: function (xhr) {
+                hideThinking();
                 let errorMessage =
                     xhr.responseJSON?.error || "Something went wrong.";
 
