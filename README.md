@@ -9,3 +9,7 @@ Technology Stack used for Pdf reader :
 | Embeddings | Sentence Transformers | Convert text into vectors |
 | Vector database | ChromaDB | Store and search vectors |
 | LLM | Groq / Gemini / NVIDIA | Generate answers |
+
+pdfhandle.py — PDF reading and text extraction.
+rag.py — chunking, embeddings, vector storage and retrieval.
+app.py — upload and chat routes only.
