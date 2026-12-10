@@ -3,3 +3,7 @@ groq
 python-dotenv
 google-genai
 openai
+numpy
+pymupdf
+langchain-core
+langchain-text-splitters

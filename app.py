@@ -2,6 +2,9 @@ from flask import Flask, render_template, request, jsonify
 from config import SECRET_KEY
 from chat import get_user_message, clear_conversation
 from gemini_studio import get_gemini_response, clear_gemini_converstation
+from nvidia import get_nvidia_response, clear_nvidia_conversation
+from extract_text import extract_text_from_pdf
+from embedding import create_embeddings, create_question_embedding
 
 app = Flask(__name__)
 
@@ -37,6 +40,10 @@ def chat():
         elif selected_model == "gemini":
             # Get response from gemini_studio.py
             answer = get_gemini_response(user_message)
+
+        elif selected_model == "nvidia":
+            # Get response from nvidia.py
+            answer = get_nvidia_response(user_message) 
         
         # Return AI response
         return jsonify({"message": answer})
@@ -46,12 +53,47 @@ def chat():
         return jsonify({"error": "Unable to generate a response. Please try again."}), 500
 
 
+@app.route("/upload-pdf", methods=["POST"])
+def uploadFiles():
+
+    if "pdf" not in request.files:
+        return jsonify({"error": "No PDF file selected"}), 400
+
+    pdf_file = request.files["pdf"]
+
+    if not pdf_file.filename:
+        return jsonify({"error": "Please select a PDF"}), 400
+
+    if not pdf_file.filename.lower().endswith(".pdf"):
+        return jsonify({"error": "Only PDF files are allowed"}), 400
+
+    pdf_bytes = pdf_file.read()
+
+    if not pdf_bytes:
+        return jsonify({"error": "The uploaded file is empty"}), 400
+
+    try:
+
+        fileText = extract_text_from_pdf(pdf_bytes, pdf_file.filename)
+    
+        return jsonify({
+            "message": "PDF text extracted successfully",
+            "filename": pdf_file.filename,
+            "result": fileText
+        })
+
+    except Exception as error:
+        return jsonify({"error": "Unable to read this PDF"}), 400
+
+
+
 # Clear chat API
 @app.route("/clear", methods=["POST"])
 def clear_chat():
     clear_conversation()
     clear_gemini_converstation()
+    clear_nvidia_conversation()
     return jsonify({"message": "Conversation cleared"})
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5000, debug=True)

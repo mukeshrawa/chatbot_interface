@@ -12,6 +12,10 @@ $(document).ready(function () {
         }
     });
 
+    $("#uploadPdf").click(function () {
+        uploadFiles();
+    });
+
     $("#clearChat").click(function () {
         clearChat();
     });
@@ -89,6 +93,46 @@ $(document).ready(function () {
     function scrollToBottom() {
         let chatBox = $("#chatMessages");
         chatBox.scrollTop(chatBox[0].scrollHeight);
+    }
+
+    function uploadFiles() {
+        let pdfFile = $("#pdfFile")[0].files[0];
+        if (!pdfFile) {
+            $("#pdfStatus").text("Please select a PDF file.");
+            return;
+        }
+
+        let formData = new FormData();
+        formData.append("pdf", pdfFile);
+        $("#uploadPdf").prop("disabled", true).text("Uploading...");
+
+        $.ajax({
+            url: "/upload-pdf",
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                $("#pdfStatus").text(
+                    "Uploaded: " + response.filename
+                );
+                $("#pdfStatus").removeClass("text-danger")
+                    .addClass("text-success");
+            },
+            error: function (xhr) {
+                let errorMessage = "PDF upload failed.";
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    errorMessage = xhr.responseJSON.error;
+                }
+                $("#pdfStatus").text(errorMessage)
+                    .removeClass("text-success")
+                    .addClass("text-danger");
+            },
+            complete: function () {
+                $("#uploadPdf").prop("disabled", false)
+                    .text("Upload");
+            }
+        });
     }
 
     function clearChat(){

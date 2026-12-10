@@ -14,6 +14,7 @@ Nvidia_API_KEY = os.getenv("nvidia_key")
 GROQ_Chat_Model = "openai/gpt-oss-20b"
 Gemini_Chat_Model = "gemini-3.5-flash-lite"
 Nvidia_Chat_Model = "nvidia/nemotron-3-ultra-550b-a55b"
+NVIDIA_EMBEDDING_MODEL="nvidia/nemotron-3.5-embed-1b"
 
 # Validate required configuration
 if not GROQ_API_KEY:

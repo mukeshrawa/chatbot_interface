@@ -170,3 +170,24 @@ body {
         opacity: 1;
     }
 }
+
+
+.pdf-upload-section {
+    padding: 12px 15px;
+    border-top: 1px solid #ddd;
+    background: #f8f9fa;
+}
+
+.pdf-upload-section .form-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+#pdfStatus {
+    display: block;
+    margin-top: 7px;
+}
+
+#pdfFile {
+    min-width: 0;
+}
