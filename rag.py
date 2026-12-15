@@ -1,6 +1,14 @@
-
+import uuid
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
+from langchain_chroma import Chroma
+from embedding import create_embeddings
+
+# Create ChromaDB storage
+vector_store = Chroma(
+    collection_name="pdf_documents",
+    persist_directory="./chroma_db"
+)
 
 def split_pdf_pages(pages, fileName):
 
@@ -27,5 +35,29 @@ def split_pdf_pages(pages, fileName):
 
     # Split documents into smaller chunks
     chunks = text_splitter.split_documents(documents)
-
     return chunks
+
+
+# Save PDF chunks
+def save_chunks(chunks):
+    texts = [chunk.page_content for chunk in chunks]
+    metadata = [chunk.metadata for chunk in chunks]
+
+    #create embeddings using NVIDIA_EMBEDDING_MODEL
+    embeddings = create_embeddings(texts)
+
+     # Generate unique IDs for chunks
+    ids = [str(uuid.uuid4()) for _ in chunks]
+
+    print("Saving data to ChromaDB...")
+
+    vector_store._collection.add(
+        ids=ids,
+        documents=texts,
+        embeddings=embeddings,
+        metadatas=metadata
+    )
+
+    print("Data saved successfully")
+
+    return len(chunks)

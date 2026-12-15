@@ -4,7 +4,7 @@ from chat import get_user_message, clear_conversation
 from gemini_studio import get_gemini_response, clear_gemini_converstation
 from nvidia import get_nvidia_response, clear_nvidia_conversation
 from extract_text import extract_text_from_pdf
-from embedding import create_embeddings, create_question_embedding
+from rag import save_chunks
 
 app = Flask(__name__)
 
@@ -74,12 +74,16 @@ def uploadFiles():
 
     try:
 
-        fileText = extract_text_from_pdf(pdf_bytes, pdf_file.filename)
+        fileChunks = extract_text_from_pdf(pdf_bytes, pdf_file.filename) 
+        
+        total_chunks = save_chunks(fileChunks)
+
+        print("Total chunks saved:", total_chunks)
     
         return jsonify({
             "message": "PDF text extracted successfully",
             "filename": pdf_file.filename,
-            "result": fileText
+            "result": "SUCCESS"
         })
 
     except Exception as error:

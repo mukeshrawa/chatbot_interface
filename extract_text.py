@@ -1,5 +1,6 @@
 import pymupdf
 from rag import split_pdf_pages
+from embedding import create_embeddings
 
 
 def extract_text_from_pdf(pdf_bytes, fileName):
@@ -13,8 +14,6 @@ def extract_text_from_pdf(pdf_bytes, fileName):
             }
         data.append(result)
 
-    chunks = split_pdf_pages(data, fileName)
+    chunks = split_pdf_pages(data, fileName)    
+    return chunks
 
-    print("Total chunks:", len(chunks))
-
-    return data
