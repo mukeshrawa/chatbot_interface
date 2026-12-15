@@ -2,7 +2,7 @@ import uuid
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_chroma import Chroma
-from embedding import create_embeddings
+from embedding import create_embeddings, create_question_embedding
 
 # Create ChromaDB storage
 vector_store = Chroma(
@@ -61,3 +61,17 @@ def save_chunks(chunks):
     print("Data saved successfully")
 
     return len(chunks)
+
+def search_chunks(question, top=3):
+
+    # Generate embedding for user's question
+    question_embedding = create_question_embedding(question)
+
+    # Search ChromaDB
+    results = vector_store._collection.query(
+        query_embeddings=[question_embedding],
+        n_results=top,
+        include=["documents", "metadatas", "distances"]
+    )
+
+    return results
