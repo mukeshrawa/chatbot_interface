@@ -58,7 +58,8 @@ $(document).ready(function () {
             contentType: "application/json",
             data: JSON.stringify({
                 message: message,
-                model: selectedModel
+                model: selectedModel,
+                pdf_mode:  $("#pdfMode").is(":checked")
             }),
             beforeSend: function () {
                 showThinking();
