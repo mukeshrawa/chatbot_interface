@@ -14,8 +14,8 @@ def split_pdf_pages(pages, fileName):
 
     # Configure the chunking process
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=100,
-        chunk_overlap=20
+        chunk_size=1000,
+        chunk_overlap=150
     )
 
     # Convert extracted PDF pages into LangChain Documents
@@ -62,7 +62,7 @@ def save_chunks(chunks):
 
     return len(chunks)
 
-def search_chunks(question, top=3):
+def search_chunks(question, top=5):
 
     # Generate embedding for user's question
     question_embedding = create_question_embedding(question)

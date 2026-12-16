@@ -4,7 +4,7 @@ from chat import get_user_message, clear_conversation
 from gemini_studio import get_gemini_response, clear_gemini_converstation
 from nvidia import get_nvidia_response, clear_nvidia_conversation
 from extract_text import extract_text_from_pdf
-from rag import save_chunks
+from rag import save_chunks, search_chunks
 
 app = Flask(__name__)
 
@@ -27,11 +27,39 @@ def chat():
 
         user_message = data.get("message", "").strip()
         selected_model = data.get("model")
+        pdf_mode = data.get("pdf_mode")
+
+        print("pdf_mode", pdf_mode)
         answer = None
 
         # Validate message
         if not user_message:
             return jsonify({"error": "Please enter a message"}), 400
+
+        if pdf_mode:
+            # Search relevant PDF chunks
+            results = search_chunks(user_message)
+
+            # Extract PDF content
+            context = ""
+
+            for text in results["documents"][0]:
+                context += text + "\n\n"
+
+            # Prepare prompt
+            user_message = f"""
+            Answer the question using the following PDF content.
+
+            PDF Content:
+            {context}
+
+            User Question:
+            {user_message}
+
+            If the answer is not available in the PDF content,
+            tell the user that the information is not available
+            in the uploaded PDF.
+            """
 
         if selected_model == "groq":
             # Get response from chat.py
